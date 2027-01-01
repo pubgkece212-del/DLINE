@@ -8,7 +8,7 @@ if (!process.env.DATABASE_URL || !process.env.DLINE_ADMIN_PASSWORD || !process.e
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 4 });
 const sessions = new Map();
 const attempts = new Map();
-const publicFiles = { '/': ['index.html','text/html; charset=utf-8'], '/style.css':['style.css','text/css; charset=utf-8'], '/pesan':['pesan.html','text/html; charset=utf-8'], '/pesanan.css':['pesanan.css','text/css; charset=utf-8'], '/pesanan.js':['pesanan.js','text/javascript; charset=utf-8'], '/leaflet.js':['node_modules/leaflet/dist/leaflet.js','text/javascript; charset=utf-8'], '/leaflet.css':['node_modules/leaflet/dist/leaflet.css','text/css; charset=utf-8'], '/qris-dline.jpg':['qris-dline.jpg','image/jpeg'] };
+const publicFiles = { '/': ['index.html','text/html; charset=utf-8'], '/style.css':['style.css','text/css; charset=utf-8'], '/pesan':['pesan.html','text/html; charset=utf-8'], '/pesanan.css':['pesanan.css','text/css; charset=utf-8'], '/pesanan.js':['pesanan.js','text/javascript; charset=utf-8'], '/leaflet.js':['node_modules/leaflet/dist/leaflet.js','text/javascript; charset=utf-8'], '/leaflet.css':['node_modules/leaflet/dist/leaflet.css','text/css; charset=utf-8'], '/qris-dline.jpg':['qris-dline-baru.jpg','image/jpeg'], '/qris-dline-baru.jpg':['qris-dline-baru.jpg','image/jpeg'] };
 const token = () => crypto.randomBytes(32).toString('hex');
 const hash = x => crypto.createHash('sha256').update(x).digest('hex');
 const json = (res, code, data, headers={}) => { res.writeHead(code, { 'Content-Type':'application/json; charset=utf-8', 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff', ...headers }); res.end(JSON.stringify(data)); };
