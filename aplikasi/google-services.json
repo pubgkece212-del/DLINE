@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "785664764965",
+    "project_id": "dline-3",
+    "storage_bucket": "dline-3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:785664764965:android:e1f291283e7d34174063cc",
+        "android_client_info": {
+          "package_name": "id.my.kiospanel.dline.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBqWbMt1awza7YzZNAGSyteiJLbagn8Koo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

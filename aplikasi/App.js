@@ -1,3 +1,4 @@
+import * as Notifications from "expo-notifications";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, BackHandler, Linking, Pressable, StyleSheet, Text, View } from "react-native";
@@ -6,6 +7,8 @@ import { WebView } from "react-native-webview";
 
 import config from "./config.json";
 
+Notifications.setNotificationHandler({handleNotification:async()=>({shouldShowBanner:true,shouldShowList:true,shouldPlaySound:true,shouldSetBadge:false})});
+
 const WEB_SCHEME = /^(https?|about|blob|data):/i;
 
 export default function App() {
@@ -13,6 +16,28 @@ export default function App() {
   const [canGoBack, setCanGoBack] = useState(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const sendToWeb = useCallback((name,detail) => {
+    const script = `window.dispatchEvent(new CustomEvent(${JSON.stringify(name)},{detail:${JSON.stringify(detail)}}));true;`;
+    web.current?.injectJavaScript(script);
+  }, []);
+  useEffect(() => {
+    Notifications.setNotificationChannelAsync('dline-alerts-v2',{name:'Pesanan dan chat DLINE',importance:Notifications.AndroidImportance.HIGH,sound:'dline_alert.wav',vibrationPattern:[0,250,150,250],lightColor:'#D4A629'}).catch(()=>{});
+    const response=Notifications.addNotificationResponseReceivedListener(()=>{web.current?.injectJavaScript("location.href='/pesan';true;");});
+    return ()=>response.remove();
+  }, []);
+  const handleMessage = useCallback(async (event) => {
+    try {
+      const url=new URL(event.nativeEvent.url);
+      if(url.origin!==new URL(config.url).origin)return;
+      const message=JSON.parse(event.nativeEvent.data);
+      if(message.type!=='dline-enable-notifications')return;
+      const permission=await Notifications.requestPermissionsAsync();
+      if(permission.status!=='granted'){sendToWeb('dline-push-error','Izin notifikasi belum diberikan.');return;}
+      const result=await Notifications.getDevicePushTokenAsync();
+      if(result.type!=='android'||typeof result.data!=='string')throw new Error('Token perangkat tidak tersedia');
+      sendToWeb('dline-push-token',result.data);
+    } catch(err){sendToWeb('dline-push-error','Notifikasi belum dapat diaktifkan. Periksa izin dan koneksi.');}
+  }, [sendToWeb]);
 
   useEffect(() => {
     const listener = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -59,6 +84,7 @@ export default function App() {
             originWhitelist={["*"]}
             onShouldStartLoadWithRequest={openRequest}
             onNavigationStateChange={(state) => setCanGoBack(state.canGoBack)}
+            onMessage={handleMessage}
             onError={() => setFailed(true)}
             onContentProcessDidTerminate={() => web.current && web.current.reload()}
             onRenderProcessGone={retry}
