@@ -19,11 +19,34 @@ function text(x, max) { return typeof x==='string' ? x.trim().slice(0,max) : '';
 function coordinates(value) { if (value == null) return null; if (!Array.isArray(value) || value.length !== 2 || value.some(v => typeof v !== 'number' || !Number.isFinite(v)) || Math.abs(value[0]) > 90 || Math.abs(value[1]) > 180) throw new Error('Koordinat tidak valid'); return value.map(v => Number(v.toFixed(6))); }
 function driverToken(req) { const v=req.headers['x-driver-token']; return typeof v==='string' && /^[a-f0-9]{64}$/.test(v) ? v : ''; }
 function customerToken(req) { const v=req.headers['x-order-token']; return typeof v==='string' && /^[a-f0-9]{64}$/.test(v) ? v : ''; }
+// Batasi seluruh permintaan ke penyedia, bukan hanya per pengguna.
+const addressCache = new Map();
+let nextLookup = 0, queuedLookups = 0;
+async function reverseAddress(point) {
+ const key=point.join(','); const cached=addressCache.get(key);
+ if(cached && cached.expires>Date.now()) return cached.address;
+ if(queuedLookups>=8) throw new Error('Layanan alamat sedang sibuk. Isi alamat secara manual.');
+ queuedLookups++;
+ const slot=Math.max(Date.now(),nextLookup); nextLookup=slot+1100;
+ try {
+  await new Promise(resolve=>setTimeout(resolve,Math.max(0,slot-Date.now())));
+  const endpoint=new URL(process.env.REVERSE_GEOCODE_URL || 'https://nominatim.openstreetmap.org/reverse');
+  if(endpoint.protocol!=='https:') throw new Error('Konfigurasi layanan tidak valid');
+  endpoint.search=new URLSearchParams({format:'jsonv2',lat:String(point[0]),lon:String(point[1]),zoom:'18',addressdetails:'1','accept-language':'id'}).toString();
+  const response=await fetch(endpoint,{headers:{'User-Agent':'KiosPanel-Geocoding-Client/1.0','Accept':'application/json'},redirect:'error',signal:AbortSignal.timeout(8000)});
+  if(!response.ok) throw new Error('Layanan alamat tidak tersedia');
+  const data=await response.json(); const address=typeof data.display_name==='string'?data.display_name.trim().slice(0,240):'';
+  if(address.length<3) throw new Error('Alamat tidak ditemukan');
+  if(addressCache.size>=200) addressCache.delete(addressCache.keys().next().value);
+  addressCache.set(key,{address,expires:Date.now()+300000}); return address;
+ } finally { queuedLookups--; }
+}
 async function handler(req,res) {
  const url=new URL(req.url,'http://localhost'); const p=url.pathname;
  if(req.method==='GET' && publicFiles[p]) { const [file,type]=publicFiles[p]; return fs.readFile(path.join(__dirname,file),(e,d)=>{if(e){res.writeHead(500);return res.end('Terjadi kesalahan');}res.writeHead(200,{'Content-Type':type,'X-Content-Type-Options':'nosniff'});res.end(d);}); }
  if(!p.startsWith('/api/')) return json(res,404,{error:'Tidak ditemukan'});
  if(req.method!=='GET' && req.headers.origin && req.headers.origin!=='https://dline.kiospanel.my.id' && req.headers.origin!=='http://localhost:10807') return json(res,403,{error:'Asal permintaan tidak diizinkan'});
+ if(p==='/api/reverse-geocode' && req.method==='POST') { const d=await body(req); let point; try { point=coordinates(d.point); if(!point) throw new Error(); } catch { return json(res,400,{error:'Titik peta tidak valid'}); } try { return json(res,200,{address:await reverseAddress(point)}); } catch { return json(res,503,{error:'Alamat tidak ditemukan atau layanan sibuk. Isi alamat secara manual.'}); } }
  if(p==='/api/login' && req.method==='POST') { const data=await body(req); const r=data.role; if(!['admin','driver'].includes(r)) return json(res,400,{error:'Peran tidak valid'}); const ip=req.socket.remoteAddress; const key=ip+':'+r; const current=attempts.get(key); if(current && current.until>Date.now() && current.count>=8) return json(res,429,{error:'Terlalu banyak percobaan. Coba lagi dalam 15 menit.'}); const expected=r==='admin'?process.env.DLINE_ADMIN_PASSWORD:process.env.DLINE_DRIVER_PASSWORD; if(typeof data.password!=='string' || !equal(data.password,expected)){const a=(!current||current.until<Date.now())?{count:0,until:Date.now()+900000}:current; a.count++; attempts.set(key,a); return json(res,401,{error:'Kata sandi salah'});} attempts.delete(key); const id=token(); sessions.set(id,{role:r,expires:Date.now()+8*3600000}); return json(res,200,{role:r},{'Set-Cookie':`dline_session=${id}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=28800`}); }
  if(p==='/api/logout' && req.method==='POST') { const id=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('dline_session='))?.slice(14); sessions.delete(id); return json(res,200,{ok:true},{'Set-Cookie':'dline_session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0'}); }
  if(p==='/api/session' && req.method==='GET') return json(res,200,{role:role(req)});
