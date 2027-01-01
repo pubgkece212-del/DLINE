@@ -1,0 +1,10 @@
+{
+  "platform": "android",
+  "kind": "expo",
+  "name": "DLINE",
+  "slug": "dline",
+  "package": "id.my.kiospanel.dline.app",
+  "bundle": "id.my.kiospanel.dline.app",
+  "versionCode": 1,
+  "keySha256": "54:34:E3:7F:C3:58:02:5D:D3:B7:34:E0:2C:D9:E2:41:80:8E:47:8F:84:95:75:71:FA:60:0B:67:A3:E2:90:58"
+}
