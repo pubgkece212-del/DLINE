@@ -6,15 +6,15 @@
     "version": "1.0.0",
     "orientation": "default",
     "userInterfaceStyle": "light",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/icon-dline.png",
     "plugins": [
       [
         "expo-splash-screen",
         {
-          "image": "./assets/icon.png",
+          "image": "./assets/icon-dline.png",
           "imageWidth": 120,
           "resizeMode": "contain",
-          "backgroundColor": "#2563eb"
+          "backgroundColor": "#171717"
         }
       ]
     ],
@@ -23,8 +23,8 @@
       "permissions": [],
       "allowBackup": false,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/icon-android.png",
-        "backgroundColor": "#2563eb"
+        "foregroundImage": "./assets/icon-android-dline.png",
+        "backgroundColor": "#171717"
       }
     },
     "ios": {
