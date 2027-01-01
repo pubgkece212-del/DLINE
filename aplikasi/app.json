@@ -6,12 +6,12 @@
     "version": "1.0.0",
     "orientation": "default",
     "userInterfaceStyle": "light",
-    "icon": "./assets/icon-dline.png",
+    "icon": "./assets/icon-wordmark.png",
     "plugins": [
       [
         "expo-splash-screen",
         {
-          "image": "./assets/icon-dline.png",
+          "image": "./assets/icon-wordmark.png",
           "imageWidth": 120,
           "resizeMode": "contain",
           "backgroundColor": "#171717"
@@ -23,7 +23,7 @@
       "permissions": [],
       "allowBackup": false,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/icon-android-dline.png",
+        "foregroundImage": "./assets/icon-wordmark-android.png",
         "backgroundColor": "#171717"
       }
     },
