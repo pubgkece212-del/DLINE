@@ -15,13 +15,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
-      FILE_NAME: "dline-1.0.0-4"
-      APP_DIR: "source/aplikasi"
+      FILE_NAME: "dline-staf-1.0.0-5"
+      APP_DIR: "source/aplikasi-staf"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7
         with:
-          ref: "d9d4bf2e0331872365fe14a920e25baae8df9341"
+          ref: "e19904f91f6447f3aefc9d9cb94fabf31d67ace5"
           path: source
       - uses: actions/setup-node@v7
         with:
@@ -39,8 +39,8 @@ jobs:
         run: gh release create "$TAG" output/* --target "$GITHUB_REF_NAME" --title "$TITLE" --notes "Dibuat lewat KiosPanel." --latest=false
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: "kiospanel-6270-android-4"
-          TITLE: "DLINE 1.0.0 (4)"
+          TAG: "kiospanel-6270-android-5"
+          TITLE: "DLINE Staf 1.0.0 (5)"
 
   iphone:
     name: iPhone
@@ -48,12 +48,12 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 60
     env:
-      APP_DIR: "source/aplikasi"
+      APP_DIR: "source/aplikasi-staf"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7
         with:
-          ref: "d9d4bf2e0331872365fe14a920e25baae8df9341"
+          ref: "e19904f91f6447f3aefc9d9cb94fabf31d67ace5"
           path: source
       - uses: actions/setup-node@v7
         with:
