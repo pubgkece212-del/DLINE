@@ -4,7 +4,10 @@ const msg=$('#message');
 const points={pickup:null,destination:null}; const autoLocationText={pickup:'',destination:''}; let selectedPoint='pickup'; const mapStatus=$('#map-status');
 if(window.L){
  const map=L.map('map').setView([0.8575,112.925],13);
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'}).addTo(map);
+ const layers={street:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'}),satellite:L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri, Vantor, Earthstar Geographics, and the GIS User Community'})};
+ let activeLayer='street';layers.street.addTo(map);
+ layers.satellite.on('tileerror',()=>{if(activeLayer==='satellite')mapStatus.textContent='Citra satelit tidak tersedia. Pilih Peta atau coba lagi nanti.';});
+ $$('[data-map-layer]').forEach(button=>button.addEventListener('click',()=>{const target=button.dataset.mapLayer;if(!layers[target]||target===activeLayer)return;map.removeLayer(layers[activeLayer]);activeLayer=target;layers[target].addTo(map);$$('[data-map-layer]').forEach(b=>{const selected=b.dataset.mapLayer===target;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});mapStatus.textContent=target==='satellite'?'Tampilan satelit aktif. Ketuk peta untuk memilih lokasi.':'Tampilan peta aktif. Ketuk peta untuk memilih lokasi.';}));
  const markers={}, generations={pickup:0,destination:0};
  $('#order-form').addEventListener('reset',()=>{for(const type of ['pickup','destination']){generations[type]++;points[type]=null;autoLocationText[type]='';if(markers[type]){map.removeLayer(markers[type]);delete markers[type];}}mapStatus.textContent='Ketuk peta untuk menandai titik jemput atau tujuan.';});
  async function setPoint(latlng,type=selectedPoint){
