@@ -24,3 +24,20 @@
 #pelanggan #map{border:1px solid #ded8c8;border-radius:12px;overflow:hidden}
 #pelanggan #order-form>button[type=submit]{width:100%;margin-top:4px}
 @media(max-width:750px){#pelanggan .customer-account{padding:16px;margin-bottom:22px}#pelanggan .customer-login .primary,#pelanggan .customer-login .secondary{width:100%;margin:6px 0 0}#pelanggan .map-picker{padding:14px}#pelanggan .service-choice{min-height:110px}}
+
+/* Ruang driver: masuk dan kelola pesanan dengan nyaman di ponsel */
+#driver .login{padding:18px 20px 22px;background:#f8f7f2;border:1px solid #eae5d8;border-radius:16px}
+#driver .login label{margin:8px 0 14px}
+#driver .login input{background:#fff}
+#driver .login .primary{margin-top:4px}
+#driver .workspace .section-title{gap:12px;align-items:center;padding:16px;background:#f8f7f2;border:1px solid #eae5d8;border-radius:14px}
+#driver .workspace .section-title h3{margin:0;font-size:17px;line-height:1.4}
+#driver .workspace .section-title button{min-height:44px}
+#driver .workspace>.hint{padding:10px 12px;background:#fff6d5;border-radius:9px;line-height:1.5}
+#driver .orders{display:grid;gap:12px;margin-top:18px}
+#driver .order-card{margin:0;padding:18px;border:1px solid #e6e0d1;overflow-wrap:anywhere}
+#driver .order-card h3{margin:10px 0;font-size:19px}
+#driver .order-card button{min-height:46px}
+#driver .orders .empty{padding:18px;background:#f8f7f2;border-radius:12px}
+@media(max-width:750px){#driver .login{padding:16px}#driver .login .primary{width:100%}#driver .workspace .section-title{align-items:flex-start}#driver .order-card{padding:15px}}
+
