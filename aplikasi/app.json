@@ -22,7 +22,7 @@
     "android": {
       "package": "id.my.kiospanel.dline.app",
       "googleServicesFile": "./google-services.json",
-      "permissions": [],
+      "permissions": ["android.permission.ACCESS_COARSE_LOCATION", "android.permission.ACCESS_FINE_LOCATION"],
       "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon-wordmark-android.png",

@@ -1,7 +1,7 @@
 import * as Notifications from "expo-notifications";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, BackHandler, Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, BackHandler, Linking, PermissionsAndroid, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 
@@ -30,6 +30,14 @@ export default function App() {
       const url=new URL(event.nativeEvent.url);
       if(url.origin!==new URL(config.url).origin)return;
       const message=JSON.parse(event.nativeEvent.data);
+      if(message.type==='dline-request-location'){
+        try {
+          if(Platform.OS!=='android'){sendToWeb('dline-location-permission',true);return;}
+          const result=await PermissionsAndroid.requestMultiple([PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION]);
+          sendToWeb('dline-location-permission',result[PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION]===PermissionsAndroid.RESULTS.GRANTED||result[PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION]===PermissionsAndroid.RESULTS.GRANTED);
+        } catch {sendToWeb('dline-location-permission',false);}
+        return;
+      }
       if(message.type!=='dline-enable-notifications')return;
       const permission=await Notifications.requestPermissionsAsync();
       if(permission.status!=='granted'){sendToWeb('dline-push-error','Izin notifikasi belum diberikan.');return;}
@@ -85,6 +93,7 @@ export default function App() {
             onShouldStartLoadWithRequest={openRequest}
             onNavigationStateChange={(state) => setCanGoBack(state.canGoBack)}
             onMessage={handleMessage}
+            injectedJavaScriptBeforeContentLoaded={"window.dlineNativeLocationPermission=true;true;"}
             onError={() => setFailed(true)}
             onContentProcessDidTerminate={() => web.current && web.current.reload()}
             onRenderProcessGone={retry}
