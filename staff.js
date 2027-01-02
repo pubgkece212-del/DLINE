@@ -25,12 +25,18 @@ module.exports=function staff(pool,sessions){
    const ph=await encode(d.password);try{await pool.query("WITH created AS (INSERT INTO staff_accounts(username,display_name,role,password_hash,driver_identity) VALUES($1,$2,'admin',$3,$4) RETURNING id), cleared AS (DELETE FROM push_subscriptions WHERE role IN ('admin','driver') AND EXISTS (SELECT 1 FROM created)) SELECT id FROM created",[u,n,ph,token()]);}catch(e){if(e.code==='23505'){json(res,409,{error:'Akun admin sudah dibuat atau nama pengguna telah dipakai.'});return true;}throw e;}
    sessions.clear();bootstrapAttempts.delete(key);json(res,201,{ok:true});return true;
   }
-  if(p==='/api/login'&&req.method==='POST'){
+  if((p==='/api/login'||p==='/api/staff/app-login')&&req.method==='POST'){
    const d=await body(req),r=d.role,u=typeof d.username==='string'?d.username.trim().toLowerCase():'';if(!['admin','driver'].includes(r)){json(res,400,{error:'Peran tidak valid'});return true;}
    const key=req.socket.remoteAddress+':'+r,now=Date.now(),e=loginAttempts.get(key);if(e&&e.until>now&&e.count>=8){json(res,429,{error:'Terlalu banyak percobaan. Coba lagi dalam 15 menit.'});return true;}
    const q=await pool.query('SELECT id,username,display_name,role,password_hash,driver_identity,enabled FROM staff_accounts WHERE username=$1 AND role=$2',[u,r]);const a=q.rows[0];
    if(!a||!a.enabled||!(await verify(d.password,a.password_hash))){const n=e&&e.until>now?e:{count:0,until:now+900000};n.count++;loginAttempts.set(key,n);json(res,401,{error:'Nama pengguna atau kata sandi salah.'});return true;}
-   loginAttempts.delete(key);const id=token(),old=cookie(req);if(old&&/^[a-f0-9]{64}$/.test(old))await pool.query('DELETE FROM staff_sessions WHERE token_hash=$1',[hash(old)]);await pool.query("INSERT INTO staff_sessions(token_hash,account_id,password_hash,expires_at) VALUES($1,$2,$3,NOW()+INTERVAL '10 years')",[hash(id),a.id,a.password_hash]);json(res,200,{role:a.role,name:a.display_name},{'Set-Cookie':`dline_session=${id}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=315360000`});return true;
+   loginAttempts.delete(key);const id=token(),old=cookie(req);if(old&&/^[a-f0-9]{64}$/.test(old))await pool.query('DELETE FROM staff_sessions WHERE token_hash=$1',[hash(old)]);await pool.query("INSERT INTO staff_sessions(token_hash,account_id,password_hash,expires_at) VALUES($1,$2,$3,NOW()+INTERVAL '10 years')",[hash(id),a.id,a.password_hash]);json(res,200,p==='/api/staff/app-login'?{role:a.role,name:a.display_name,token:id}:{role:a.role,name:a.display_name},{'Set-Cookie':`dline_session=${id}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=315360000`});return true;
+  }
+  if(['/api/staff/app-session','/api/staff/app-restore'].includes(p)&&req.method==='POST'){
+   const d=await body(req),id=d.token;if(typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id)){json(res,401,{error:'Sesi tidak valid.'});return true;}
+   const check={headers:{cookie:`dline_session=${id}`}};await authorize(check);if(!session(check)){json(res,401,{error:'Sesi sudah berakhir. Silakan masuk kembali.'});return true;}
+   if(p==='/api/staff/app-session'){json(res,200,{role:check.staffSession.role,name:check.staffSession.name});return true;}
+   res.writeHead(303,{'Location':'/pesan','Cache-Control':'no-store','Referrer-Policy':'no-referrer','Set-Cookie':`dline_session=${id}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=315360000`});res.end();return true;
   }
   if(p==='/api/staff/session'&&req.method==='GET'){const s=session(req);json(res,200,{role:s?.role||null,name:s?.name||null});return true;}
   if(p.startsWith('/api/staff/drivers')){
