@@ -9,10 +9,12 @@ if(window.L){
  layers.satellite.on('tileerror',()=>{if(activeLayer==='satellite')mapStatus.textContent='Citra satelit tidak tersedia. Pilih Peta atau coba lagi nanti.';});
  $$('[data-map-layer]').forEach(button=>button.addEventListener('click',()=>{const target=button.dataset.mapLayer;if(!layers[target]||target===activeLayer)return;map.removeLayer(layers[activeLayer]);activeLayer=target;layers[target].addTo(map);$$('[data-map-layer]').forEach(b=>{const selected=b.dataset.mapLayer===target;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});mapStatus.textContent=target==='satellite'?'Tampilan satelit aktif. Ketuk peta untuk memilih lokasi.':'Tampilan peta aktif. Ketuk peta untuk memilih lokasi.';}));
  const markers={}, generations={pickup:0,destination:0};
- $('#order-form').addEventListener('reset',()=>{for(const type of ['pickup','destination']){generations[type]++;points[type]=null;autoLocationText[type]='';if(markers[type]){map.removeLayer(markers[type]);delete markers[type];}}mapStatus.textContent='Ketuk peta untuk menandai titik jemput atau tujuan.';});
+ function updateGoogleMapsLink(){const point=points[selectedPoint],wrap=$('#google-maps-link-wrap'),link=$('#google-maps-link');wrap.hidden=!point;if(!point){link.removeAttribute('href');return;}link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(point.join(','));link.textContent='Lihat titik '+(selectedPoint==='pickup'?'jemput':'tujuan')+' di Google Maps';}
+ $('#order-form').addEventListener('reset',()=>{for(const type of ['pickup','destination']){generations[type]++;points[type]=null;autoLocationText[type]='';if(markers[type]){map.removeLayer(markers[type]);delete markers[type];}}updateGoogleMapsLink();mapStatus.textContent='Ketuk peta untuk menandai titik jemput atau tujuan.';});
  async function setPoint(latlng,type=selectedPoint){
   const generation=++generations[type];
   points[type]=[Number(latlng.lat.toFixed(6)),Number(latlng.lng.toFixed(6))];
+  updateGoogleMapsLink();
   const field=document.querySelector('#order-form input[name="'+type+'"]');
   const kept=field.value.trim() && field.value!==autoLocationText[type];
   if(markers[type])map.removeLayer(markers[type]);
@@ -31,7 +33,7 @@ if(window.L){
   }catch(e){if(generation===generations[type])mapStatus.textContent=label+' ditandai, tetapi alamat tidak ditemukan. Isi alamat secara manual.';}
  }
  map.on('click',e=>setPoint(e.latlng));
- $$('.map-mode[data-point]').forEach(button=>button.addEventListener('click',()=>{selectedPoint=button.dataset.point;$$('.map-mode[data-point]').forEach(b=>{const on=b===button;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on));});mapStatus.textContent='Ketuk peta untuk menandai '+(selectedPoint==='pickup'?'titik jemput.':'titik tujuan.');}));
+ $$('.map-mode[data-point]').forEach(button=>button.addEventListener('click',()=>{selectedPoint=button.dataset.point;updateGoogleMapsLink();$$('.map-mode[data-point]').forEach(b=>{const on=b===button;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on));});mapStatus.textContent='Ketuk peta untuk menandai '+(selectedPoint==='pickup'?'titik jemput.':'titik tujuan.');}));
  $('#locate').addEventListener('click',()=>{if(!navigator.geolocation){mapStatus.textContent='Lokasi tidak tersedia di perangkat ini.';return;}mapStatus.textContent='Meminta izin lokasi perangkat…';const requestedPoint=selectedPoint;navigator.geolocation.getCurrentPosition(pos=>{const latlng=L.latLng(pos.coords.latitude,pos.coords.longitude);map.setView(latlng,16);setPoint(latlng,requestedPoint);},()=>{mapStatus.textContent='Lokasi tidak tersedia atau izin ditolak. Silakan pilih titik di peta.';},{enableHighAccuracy:true,timeout:12000,maximumAge:30000});});
 }else{mapStatus.textContent='Peta tidak dapat dimuat. Kamu tetap dapat memasukkan alamat secara manual.';$('#locate').disabled=true;}
 
