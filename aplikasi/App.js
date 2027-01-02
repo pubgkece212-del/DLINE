@@ -1,9 +1,10 @@
 import * as Notifications from "expo-notifications";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, BackHandler, Linking, PermissionsAndroid, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, AppState, BackHandler, Linking, PermissionsAndroid, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
+import CookieManager from "@preeternal/react-native-cookie-manager";
 
 import config from "./config.json";
 
@@ -25,11 +26,21 @@ export default function App() {
     const response=Notifications.addNotificationResponseReceivedListener(()=>{web.current?.injectJavaScript("location.href='/pesan';true;");});
     return ()=>response.remove();
   }, []);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', state => {
+      if (Platform.OS === 'android' && state !== 'active') CookieManager.flush().catch(() => {});
+    });
+    return () => sub.remove();
+  }, []);
   const handleMessage = useCallback(async (event) => {
     try {
       const url=new URL(event.nativeEvent.url);
       if(url.origin!==new URL(config.url).origin)return;
       const message=JSON.parse(event.nativeEvent.data);
+      if(message.type==='dline-session-changed'){
+        if(Platform.OS==='android') await CookieManager.flush();
+        return;
+      }
       if(message.type==='dline-request-location'){
         try {
           if(Platform.OS!=='android'){sendToWeb('dline-location-permission',true);return;}

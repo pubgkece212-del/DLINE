@@ -4,6 +4,7 @@
   "private": true,
   "main": "index.js",
   "dependencies": {
+    "@preeternal/react-native-cookie-manager": "7.2.0",
     "expo": "~58.1.5",
     "expo-notifications": "~58.1.12",
     "expo-splash-screen": "~58.0.16",
