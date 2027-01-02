@@ -14,3 +14,4 @@ Notifikasi Android Firebase sedang disiapkan: service account di .secrets, konfi
 Admin dapat menghapus pesanan selesai atau ditolak dari tampilan riwayat satu per satu setelah konfirmasi. Data pesanan dan chat tetap tersimpan; pelanggan dan driver tidak kehilangan akses. Diuji dengan pesanan simulasi.
 Tombol hapus dari riwayat admin juga tersedia untuk pesanan dibatalkan; data tetap tersimpan. Diuji dengan pesanan simulasi.
 Driver dapat menyembunyikan pesanan selesai dari riwayat perangkatnya setelah konfirmasi; hanya pesanan miliknya, data tetap tersedia untuk admin dan pelanggan. Diuji dengan simulasi.
+Routing push dipisahkan berdasarkan peran dan token perangkat pengirim; pelanggan tidak dikirimi notifikasi untuk tindakannya sendiri, termasuk jika tokennya juga pernah terdaftar sebagai admin. Routing diuji dengan data simulasi; penerimaan push di HP tetap belum diuji. Pemilihan metode pembayaran bukan bukti transaksi berhasil.
