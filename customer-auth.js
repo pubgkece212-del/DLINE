@@ -1,6 +1,7 @@
 'use strict';
 const crypto=require('crypto');
 const {promisify}=require('util');
+const net=require('net');
 const scrypt=promisify(crypto.scrypt);
 module.exports=function customerAuth(pool){
  const sessions=new Map(), attempts=new Map();
@@ -11,7 +12,7 @@ module.exports=function customerAuth(pool){
  async function encode(password){const salt=crypto.randomBytes(16).toString('hex');return salt+':'+(await scrypt(password,salt,64)).toString('hex');}
  async function verify(password,stored){if(typeof password!=='string'||password.length>128||!/^([a-f0-9]{32}):([a-f0-9]{128})$/.test(stored||''))return false;const [salt,hash]=stored.split(':');return crypto.timingSafeEqual(await scrypt(password,salt,64),Buffer.from(hash,'hex'));}
  const passOK=p=>typeof p==='string'&&p.length>=10&&p.length<=128;
- function limit(req){const key=req.socket.remoteAddress,now=Date.now();let entry=attempts.get(key);if(!entry||entry.until<=now){entry={count:0,until:now+900000};attempts.set(key,entry);}entry.count++;return entry.count<=20;}
+ function limit(req){const remote=(req.socket.remoteAddress||'').replace(/^::ffff:/,''),forwarded=String(req.headers['x-forwarded-for']||'').split(',')[0].trim(),key=remote==='172.17.0.1'&&net.isIP(forwarded)?forwarded:remote,now=Date.now();if(attempts.size>5000)for(const [k,v] of attempts)if(v.until<=now)attempts.delete(k);let entry=attempts.get(key);if(!entry||entry.until<=now){entry={count:0,until:now+900000};attempts.set(key,entry);}entry.count++;return entry.count<=20;}
  async function handle(req,res,p,body,json){
   if(p==='/api/customer/session'&&req.method==='GET'){const s=session(req);json(res,200,{phone:s?.phone||null});return true;}
   if(p==='/api/customer/logout'&&req.method==='POST'){sessions.delete(cookie(req));json(res,200,{ok:true},{'Set-Cookie':'dline_customer=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0'});return true;}
