@@ -1,0 +1,26 @@
+/* Ruang pelanggan DLINE: layanan, rincian, dan lokasi */
+#pelanggan .customer-account{margin:4px 0 26px;padding:20px;background:#f8f7f2;border:1px solid #eae5d8;border-radius:16px}
+#pelanggan .customer-account h3{margin:0;font-size:19px;letter-spacing:-.4px}
+#pelanggan .customer-account .hint{margin:5px 0 12px;color:#666153;line-height:1.55}
+#pelanggan .customer-login label{margin:12px 0;color:#302e28}
+#pelanggan .customer-login input{background:#fff}
+#pelanggan .customer-login button{min-height:48px}
+#pelanggan .customer-login .primary{margin:4px 7px 2px 0}
+#pelanggan .customer-session p{margin:12px 0 2px;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+#pelanggan .customer-step{display:flex;flex-direction:column;gap:1px;margin-top:20px}
+#pelanggan .customer-step strong{font-size:17px;letter-spacing:-.3px}
+#pelanggan .customer-step span{font-size:13px;color:#625f56}
+#pelanggan .customer-step-details{padding-top:20px;border-top:1px solid #ece9e1}
+#pelanggan .service-picker{margin:12px 0 18px}
+#pelanggan .service-choice{min-height:116px;background:#fff;transition:border-color .15s ease,background-color .15s ease}
+#pelanggan .service-choice[aria-pressed=true]{background:#fff6d5}
+#pelanggan #order-form>label{margin:14px 0}
+#pelanggan .map-picker{margin:22px 0;padding:18px;background:#f8f7f2;border:1px solid #e9e4d7}
+#pelanggan .map-picker h3{margin:0;font-size:18px;letter-spacing:-.3px}
+#pelanggan .map-picker>p{font-size:13px;line-height:1.55;color:#5f5c53}
+#pelanggan .map-picker #map-status{margin:12px 0 4px;padding:10px 12px;background:#fff4ce;color:#554215;border-radius:9px}
+#pelanggan .map-actions,#pelanggan .map-modes{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#pelanggan .map-mode{margin:0;min-height:44px}
+#pelanggan #map{border:1px solid #ded8c8;border-radius:12px;overflow:hidden}
+#pelanggan #order-form>button[type=submit]{width:100%;margin-top:4px}
+@media(max-width:750px){#pelanggan .customer-account{padding:16px;margin-bottom:22px}#pelanggan .customer-login .primary,#pelanggan .customer-login .secondary{width:100%;margin:6px 0 0}#pelanggan .map-picker{padding:14px}#pelanggan .service-choice{min-height:110px}}
